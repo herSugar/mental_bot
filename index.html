@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mental Chatbot</title>
+</head>
+<body>
+  <h2>Mental Health Chatbot</h2>
+  <div id="chat"></div>
+  <input id="input" type="text" placeholder="Tulis pesan..." />
+  <button onclick="sendMessage()">Kirim</button>
+
+  <script>
+    const ws = new WebSocket("ws://127.0.0.1:8000/ws/chat");
+
+    ws.onmessage = (event) => {
+      const chat = document.getElementById("chat");
+      const msg = document.createElement("p");
+      msg.textContent = "Bot: " + event.data;
+      chat.appendChild(msg);
+    };
+
+    function sendMessage() {
+      const input = document.getElementById("input");
+      const message = input.value;
+      const chat = document.getElementById("chat");
+
+      const userMsg = document.createElement("p");
+      userMsg.textContent = "You: " + message;
+      chat.appendChild(userMsg);
+
+      ws.send(message);
+      input.value = "";
+    }
+  </script>
+</body>
+</html>
