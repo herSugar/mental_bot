@@ -1,16 +1,27 @@
-import pyttsx3
+# utils/voice_output.py
+
+import os
+from dotenv import load_dotenv
+from elevenlabs.client import ElevenLabs
+from elevenlabs import stream
+
+load_dotenv()
+
+client = ElevenLabs(api_key=os.getenv("ELEVEN_API_KEY"))
+
+VOICE_ID = "21m00Tcm4TlvDq8ikWAM"  # ID suara "Rachel"
 
 def speak_bot_response(text):
-    engine = pyttsx3.init()
-    engine.setProperty('rate', 170)  # Kecepatan bicara
-    engine.setProperty('volume', 1)  # Volume maksimum
+    try:
+        # Tanpa stream=True
+        audio_stream = client.text_to_speech.convert(
+            text=text,
+            model_id="eleven_multilingual_v2",
+            voice_id=VOICE_ID
+        )
 
-    # Jika ingin bahasa Indonesia (tergantung dukungan OS)
-    voices = engine.getProperty('voices')
-    for voice in voices:
-        if "indonesia" in voice.name.lower() or "id" in voice.id.lower():
-            engine.setProperty('voice', voice.id)
-            break
+        # Diputar secara terpisah
+        stream(audio_stream)
 
-    engine.say(text)
-    engine.runAndWait()
+    except Exception as e:
+        print(f"⚠️ Gagal menghasilkan suara: {e}")
